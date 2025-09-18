@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -11,3 +11,12 @@ incomes = [
 @app.route("/test")
 def test():
     return jsonify(incomes)
+
+@app.route("/create_post", methods=["POST"])
+def create_post():
+    if request.method == "POST":
+        text = request.get_json()["data"]
+        print("Received: " + text)
+        return "Post created"
+    
+    return "Error"
