@@ -8,6 +8,11 @@ incomes = [
     { 'description': 'salary', 'amount': 5000 }
 ]
 
+@app.route("/profile")
+def get_profile_data():
+    print("received profile")
+    return
+
 @app.route("/test")
 def test():
     return jsonify(incomes)
