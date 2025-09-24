@@ -1,13 +1,16 @@
 import { Card } from "@mantine/core"
 import "../../../App.css"
-import { Posts } from "../../../Types/common"
+import { MaybePosts } from "../../../Types/common"
 import ProfilePost from "./ProfilePost"
 
-function ProfilePosts(props : {posts : Posts}) {
+function ProfilePosts(props : {posts : MaybePosts}) {
+    let listed_posts = null
 
-    const listed_posts = props.posts.map((post) => {
-        return <ProfilePost postData={post}/>
-    })
+    if (props.posts) {
+        listed_posts = props.posts.map((post) => {
+            return <ProfilePost postData={post}/>
+        })
+    }
 
     return (
         <div className="ProfilePostsDiv">

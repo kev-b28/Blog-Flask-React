@@ -3,7 +3,7 @@ import { Post } from "../../../Types/common";
 import "../../../App.css"
 
 function ProfilePost(props : {postData : Post}) {
-    console.log(props.postData)
+    // console.log(props.postData)
     return (
         <div className="ProfilePostDiv">
             <Card padding="lg" radius="md" withBorder>

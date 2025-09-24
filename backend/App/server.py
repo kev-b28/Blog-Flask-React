@@ -4,18 +4,14 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-incomes = [
-    { 'description': 'salary', 'amount': 5000 }
-]
+test_profile = {"posts" : [{"title" : "Test post 1", "content" : "Pretend this says something very important"},
+                           {"title" : "Test post 2", "content" : "Pretend this says something very important"},
+                           {"title" : "Test post 3", "content" : "Pretend this says something very important"}]}
 
 @app.route("/profile")
-def get_profile_data():
-    print("received profile")
-    return
-
-@app.route("/test")
-def test():
-    return jsonify(incomes)
+def get_profile():
+    response = jsonify(test_profile)
+    return response
 
 @app.route("/create_post", methods=["POST"])
 def create_post():
