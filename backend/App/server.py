@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, abort
 from flask_cors import CORS
 import os
 from dotenv import load_dotenv
@@ -6,25 +6,26 @@ from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 from bson.json_util import dumps
 
+# Setup Mongo client
 load_dotenv("mongo.env")
 
 db_url = os.getenv("MONGO_URI")
 client = MongoClient(db_url, server_api=ServerApi('1'))
 db = client["Blog-Flask-React"]
-col = db["user_data"]
+user_data = db["user_data"]
 
-x = col.find_one()
-
+# Setup endpoints
 app = Flask(__name__)
 CORS(app)
 
-# test_profile = {"posts" : [{"title" : "Test post 1", "content" : "Pretend this says something very important"},
-#                            {"title" : "Test post 2", "content" : "Pretend this says something very important"},
-#                            {"title" : "Test post 3", "content" : "Pretend this says something very important"}]}
+@app.route("/profile/<username>")
+def get_profile(username):
+    data = user_data.find_one({"username" : username})
 
-@app.route("/profile")
-def get_profile():
-    test = dumps(x)
+    if data == None:
+        abort(404)
+
+    test = dumps(data)
     response = test
     return response
 

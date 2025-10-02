@@ -18,7 +18,7 @@ function App() {
         <Navbar/>
         <Routes>
           <Route path='/' element={<HomePage/>}/>
-          <Route path='/profile' element={<ProfilePage/>}/>
+          <Route path='/profile/:username' element={<ProfilePage/>}/>
         </Routes>
       </BrowserRouter>
     </div>

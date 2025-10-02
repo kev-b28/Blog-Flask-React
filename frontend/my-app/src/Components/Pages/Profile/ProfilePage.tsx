@@ -1,29 +1,47 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import { useParams } from "react-router-dom"
+import axios, { AxiosError } from "axios"
 import "../../../App.css"
 import ProfileCard from "./ProfileCard"
 import ProfilePosts from "./ProfilePosts"
-import { Post, Posts, MaybeProfile } from "../../../Types/common"
+import ProfileError from "./ProfileError"
+import { MaybeProfile } from "../../../Types/common"
 
 function ProfilePage() {
+
+    let { username } = useParams()
 
     let name : string = "John Doe"
     let desc : string = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
     let joinDate : string = "Sept. 2025"
 
     const [ profile, setProfile ] = useState<MaybeProfile>(undefined)
+    const [ requestFailed, setRequestFailed] = useState<boolean>(false)
+    const [ errorStatus, setErrorStatus ] = useState<number>(0)
 
     // Fetch profile data on page load
     useEffect(() => {
-        axios.get(`${process.env.REACT_APP_API_URL}/profile`).then((response) => {
+        axios.get(`${process.env.REACT_APP_API_URL}/profile/${username}`).then((response) => {
             setProfile(response.data)
+        }).catch((error : AxiosError) => {
+            setRequestFailed(true)
+            setErrorStatus(error.status!)
         })
     }, [])
 
     return (
         <div className="ProfilePageDiv">
-            <ProfileCard name={name} desc={desc}/>
-            <ProfilePosts posts={profile?.posts}/>
+            {requestFailed ?
+                <>
+                    <ProfileError errorStatus={errorStatus}/> 
+                </>
+            : 
+                <>
+                    <ProfileCard name={name} desc={desc}/>
+                    <ProfilePosts posts={profile?.posts}/>
+                </>
+            }
+
         </div>
     )
 }
