@@ -37,7 +37,7 @@ function ProfilePage() {
                 </>
             : 
                 <>
-                    <ProfileCard name={name} desc={desc}/>
+                    <ProfileCard name={profile?.name} desc={profile?.desc} username={profile?.username}/>
                     <ProfilePosts posts={profile?.posts}/>
                 </>
             }
