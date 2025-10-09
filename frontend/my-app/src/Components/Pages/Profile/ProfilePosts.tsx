@@ -4,6 +4,7 @@ import { MaybePosts } from "../../../Types/common"
 import ProfilePost from "./ProfilePost"
 import { IconSearch } from "@tabler/icons-react"
 import { ReactEventHandler, useState } from "react"
+// import { Link } from "react-router-dom"
 
 function ProfilePosts(props : {posts : MaybePosts}) {
     let listed_posts = null
@@ -14,8 +15,10 @@ function ProfilePosts(props : {posts : MaybePosts}) {
         const valid_posts = props.posts.filter((post) => {
             return post.title.toLocaleLowerCase().includes(search)
         })
-        listed_posts = valid_posts.map((post) => {
-            return <ProfilePost postData={post}/>
+        listed_posts = valid_posts.map((post) => { // TODO: Change link to post id, and add editing query
+            return (
+                <ProfilePost postData={post}/>
+            )
         })
     }
 

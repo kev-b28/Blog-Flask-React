@@ -7,6 +7,7 @@ import ProfilePage from './Components/Pages/Profile/ProfilePage';
 import Navbar from './Components/Navbar/Navbar';
 import { BrowserRouter, Routes, Route} from 'react-router-dom';
 import './App.css'
+import PostPage from './Components/Pages/Post/PostPage';
 
 
 const baseUrl : string = "http://localhost:5000"
@@ -19,6 +20,7 @@ function App() {
         <Routes>
           <Route path='/' element={<HomePage/>}/>
           <Route path='/profile/:username' element={<ProfilePage/>}/>
+          <Route path='/post/:id' element={<PostPage/>}/>
         </Routes>
       </BrowserRouter>
     </div>

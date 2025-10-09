@@ -18,15 +18,39 @@ user_data = db["user_data"]
 app = Flask(__name__)
 CORS(app)
 
+# @app.route("/profile/<username>")
+# def get_profile(username):
+#     data = user_data.find_one({"username" : username})
+
+#     if data == None:
+#         abort(404)
+
+#     response = dumps(data)
+#     return response
+
 @app.route("/profile/<username>")
 def get_profile(username):
-    data = user_data.find_one({"username" : username})
 
-    if data == None:
-        abort(404)
+    pipeline = [
+        { # First, match the username
+            "$match" : {"username" : username}
+        },
+        { # Then dereference the post ids and add them to the result
+            "$lookup" : {
+                "from" : "posts",
+                "localField" : "postIds",
+                "foreignField" : "_id",
+                "as" : "posts"
+            }
+        },
+        { # Finally, remove the post ids from the result
+            "$project" : {
+                "postIds" : 0
+            }
+        }
+    ]
 
-    test = dumps(data)
-    response = test
+    response = dumps(list(user_data.aggregate(pipeline))[0])
     return response
 
 @app.route("/create_post", methods=["POST"])

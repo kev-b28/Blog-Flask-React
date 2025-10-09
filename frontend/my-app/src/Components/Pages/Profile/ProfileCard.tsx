@@ -2,13 +2,23 @@ import { Card, Skeleton, Text, Divider, Breadcrumbs } from "@mantine/core"
 import { IconThumbUp, IconShare3, IconBookmark } from "@tabler/icons-react"
 import "../../../App.css"
 import { MaybeString } from "../../../Types/common"
+import { useMantineTheme } from "@mantine/core";
 
 function ProfileCard(props : {name : MaybeString, desc : MaybeString, username : MaybeString}) {
-    let displayedName : MaybeString = ""
+    const theme = useMantineTheme()
 
-    // If the user provided their name, display it. Otherwise, display their username
+    let displayedName : MaybeString = ""
+    let displayedUsername = ""
+
+    // If the user provided their name, display it and their username. Otherwise, display their username
     if (props.name || props.username) {
-        displayedName = props.name ? props.name : props.username
+        if (props.name) {
+            displayedName = props.name
+            displayedUsername = `(${props.username})`
+        }
+        else {
+            displayedName = props.username
+        }
     }
 
     const likes : number = 12
@@ -24,9 +34,9 @@ function ProfileCard(props : {name : MaybeString, desc : MaybeString, username :
         <div className="ProfileCard">
             <Card shadow="sm" padding="lg" radius="md" withBorder>
                 <Skeleton height={75} circle/>
-                <Text fw={700}>{displayedName}</Text>
+                <Text fw={700}>{displayedName} <span style={{color:theme.colors.gray[6], fontSize:'14px'}}>{displayedUsername}</span></Text>
                 <div>
-                    <Breadcrumbs separator={<span style={{color:"#868e96"}}>•</span>}>
+                    <Breadcrumbs separator={<span style={{color:theme.colors.gray[6]}}>•</span>}>
                         {likesComp}
                         {sharesComp}
                         {bookmarksComp}
