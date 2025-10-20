@@ -12,5 +12,5 @@ Temp instructions:
 
 Note:
 
-Make sure to put mongo.env in the same folder as server.py
+Make sure to put .env in the same folder as server.py
 

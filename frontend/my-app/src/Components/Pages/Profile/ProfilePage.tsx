@@ -6,14 +6,17 @@ import ProfileCard from "./ProfileCard"
 import ProfilePosts from "./ProfilePosts"
 import ProfileError from "./ProfileError"
 import { MaybeProfile } from "../../../Types/common"
+import { jwtDecode } from "jwt-decode";
+
+// TODO: Move to separate file
+interface JwtResponse {
+    sub : string;
+    exp : number;
+}
 
 function ProfilePage() {
 
     let { username } = useParams()
-
-    let name : string = "John Doe"
-    let desc : string = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-    let joinDate : string = "Sept. 2025"
 
     const [ profile, setProfile ] = useState<MaybeProfile>(undefined)
     const [ requestFailed, setRequestFailed] = useState<boolean>(false)
@@ -29,8 +32,27 @@ function ProfilePage() {
         })
     }, [])
 
+    // TODO: Move to separate file
+    const decodeToken = () : {username : string, expiration : number} | null => {
+        const token = localStorage.getItem("token")
+        if (!token) return null
+
+        try {
+            const decoded = jwtDecode<JwtResponse>(token)
+            return {username : decoded.sub, expiration : decoded.exp}
+        } catch {
+            return null
+        }
+    }
+
+    const token = decodeToken()
+
     return (
         <div className="ProfilePageDiv">
+            {/* Make this cleaner, also need to add checks on the server */}
+            {(token && token.username === username && token.expiration > Math.floor(Date.now() / 1000)) && (
+                <h1>Logged in</h1>
+            )}
             {requestFailed ?
                 <>
                     <ProfileError errorStatus={errorStatus}/> 

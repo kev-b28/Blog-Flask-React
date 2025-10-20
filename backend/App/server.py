@@ -1,4 +1,6 @@
-from flask import Flask, request, jsonify, abort
+from flask import Flask, request, jsonify, abort, make_response
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
+from datetime import timedelta
 from flask_cors import CORS
 import os
 from dotenv import load_dotenv
@@ -7,7 +9,7 @@ from pymongo.server_api import ServerApi
 from bson.json_util import dumps
 
 # Setup Mongo client
-load_dotenv("mongo.env")
+load_dotenv(".env")
 
 db_url = os.getenv("MONGO_URI")
 client = MongoClient(db_url, server_api=ServerApi('1'))
@@ -16,17 +18,30 @@ user_data = db["user_data"]
 
 # Setup endpoints
 app = Flask(__name__)
-CORS(app)
+app.config["SECRET_KEY"] = os.getenv("SECRET_JWT")
+CORS(app, supports_credentials=True)
+jwt = JWTManager(app)
 
-# @app.route("/profile/<username>")
-# def get_profile(username):
-#     data = user_data.find_one({"username" : username})
 
-#     if data == None:
-#         abort(404)
+@app.route("/")
+def home():
+    pass
+    
+@app.route("/login", methods=["POST"])
+def login():
+    data = request.get_json()
 
-#     response = dumps(data)
-#     return response
+    username = data["username"]
+    password = data["password"]
+
+    result = user_data.find_one({"username" : username}, {"_id" : 0, "password" : 1})
+
+    if not result or result["password"] != password:
+        return jsonify({"msg": "Invalid credentials"}), 401
+    
+    token = create_access_token(identity=username, expires_delta=timedelta(seconds=120))
+    
+    return jsonify({"access_token": token}), 200
 
 @app.route("/profile/<username>")
 def get_profile(username):
